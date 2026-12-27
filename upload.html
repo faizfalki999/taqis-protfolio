@@ -2969,6 +2969,17 @@
       });
     }
 
+    // Cloudinary can store a PDF but refuse to open it (its PDF setting is off by default)
+    const CV_BLOCKED_HELP = 'Cloudinary is blocking PDF files. In Cloudinary open <strong>Settings → Security</strong>, tick <strong>"Allow delivery of PDF and ZIP files"</strong>, save, then upload the CV here again.';
+    async function cvOpens(url) {
+      if (!url.startsWith('https://res.cloudinary.com/')) return true; // Drive etc. can't be checked from here
+      try {
+        return (await fetch(url, { method: 'HEAD', cache: 'no-store' })).ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
     async function loadCurrentCv() {
       try {
         const cvSnap = await getDoc(doc(db, 'projects', 'site_cv_metadata'));
@@ -2993,6 +3004,15 @@
           }
           if (cvUrlInput && !cvUrlInput.value) {
             cvUrlInput.placeholder = `Active URL: ${data.cvUrl}`;
+          }
+          if (!(await cvOpens(data.cvUrl))) {
+            if (cvStatusBadge) {
+              cvStatusBadge.textContent = 'CV NOT OPENING';
+              cvStatusBadge.style.color = '#991b1b';
+              cvStatusBadge.style.borderColor = '#dc2626';
+              cvStatusBadge.style.background = '#fef2f2';
+            }
+            showCvInlineAlert(`⚠️ <strong>This CV can't be opened, so visitors get the default CV for now.</strong> ${CV_BLOCKED_HELP}`, 'error');
           }
         } else {
           if (cvStatusBadge) {
@@ -3055,6 +3075,10 @@
             finalFileName = file.name;
           }
 
+          if (!(await cvOpens(finalCvUrl))) {
+            throw new Error(`The file was uploaded but can't be opened, so it was not published. ${CV_BLOCKED_HELP}`);
+          }
+
           showCvInlineAlert('💾 Saving CV metadata to Firestore...', 'info');
           saveCvBtn.innerHTML = '<span>SAVING TO FIRESTORE...</span>';
 
@@ -3069,12 +3093,6 @@
             await setDoc(doc(db, 'settings', 'cv'), payload, { merge: true });
           } catch (e) {}
 
-          // Cache locally for instant 0ms access on portfolio pages
-          try {
-            localStorage.setItem('taqi_portfolio_cv_url', finalCvUrl);
-            localStorage.setItem('taqi_portfolio_cv_name', finalFileName);
-          } catch (e) {}
-
           showCvInlineAlert(`✓ <strong>CV updated and published!</strong> Live portfolio footer button now links to <a href="${finalCvUrl}" target="_blank" style="color:#166534; font-weight:700; text-decoration:underline;">${finalFileName}</a>.`, 'success');
           showUploadAlert(`✓ CV updated successfully! Live portfolio button updated.`, true);
 
@@ -3087,7 +3105,7 @@
         } catch (err) {
           console.error('CV upload error:', err);
           showCvInlineAlert(`❌ <strong>Failed to update CV:</strong> ${err.message}`, 'error');
-          showUploadAlert(`Failed to update CV: ${err.message}`);
+          showUploadAlert(`Failed to update CV: ${err.message.replace(/<[^>]+>/g, '')}`);
         } finally {
           saveCvBtn.disabled = false;
           saveCvBtn.innerHTML = '<span>UPDATE &amp; PUBLISH CV ↗</span>';
@@ -3103,10 +3121,6 @@
         try {
           await deleteDoc(doc(db, 'projects', 'site_cv_metadata'));
           try { await deleteDoc(doc(db, 'settings', 'cv')); } catch (e) {}
-          try {
-            localStorage.removeItem('taqi_portfolio_cv_url');
-            localStorage.removeItem('taqi_portfolio_cv_name');
-          } catch (e) {}
           showCvInlineAlert('✓ CV reset to default local PDF file (assets/docs/Taqi.pdf).', 'success');
           showUploadAlert('CV reset to default local PDF file.', true);
           cvFileInput.value = '';

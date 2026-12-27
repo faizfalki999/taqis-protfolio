@@ -360,36 +360,48 @@ document.addEventListener('DOMContentLoaded', () => {
     const downloadCvBtn = document.getElementById('downloadCvBtn');
     if (!downloadCvBtn) return;
 
-    // Instant 0ms render from local cache
-    try {
-      const cachedCv = localStorage.getItem('taqi_portfolio_cv_url');
-      if (cachedCv) {
-        downloadCvBtn.href = cachedCv;
-        downloadCvBtn.target = '_blank';
-        if (cachedCv.startsWith('http')) {
-          downloadCvBtn.removeAttribute('download');
-        }
+    const defaultCv = downloadCvBtn.getAttribute('href');
+    const defaultName = downloadCvBtn.getAttribute('download');
+    const CACHE_KEY = 'taqi_portfolio_cv_ok_v1';
+
+    function useCv(url) {
+      downloadCvBtn.href = url;
+      if (url.startsWith('http')) {
+        downloadCvBtn.removeAttribute('download');
+      } else {
+        downloadCvBtn.setAttribute('download', defaultName);
       }
+    }
+
+    // Cloudinary can refuse to open a PDF it has stored, so check before linking to it
+    async function opens(url) {
+      if (!url.startsWith('https://res.cloudinary.com/')) return true; // Drive etc. can't be checked from here
+      try {
+        return (await fetch(url, { method: 'HEAD' })).ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // Start with the CV that worked on the last visit
+    try {
+      localStorage.removeItem('taqi_portfolio_cv_url'); // older, unchecked copy
+      const cachedCv = localStorage.getItem(CACHE_KEY);
+      if (cachedCv) useCv(cachedCv);
     } catch (e) {}
 
     try {
       const res = await fetch('https://firestore.googleapis.com/v1/projects/portfolio-63983/databases/(default)/documents/projects/site_cv_metadata');
-      if (res.ok) {
-        const data = await res.json();
-        const cvUrl = data?.fields?.cvUrl?.stringValue;
-        if (cvUrl) {
-          downloadCvBtn.href = cvUrl;
-          downloadCvBtn.target = '_blank';
-          if (cvUrl.startsWith('http')) {
-            downloadCvBtn.removeAttribute('download');
-          }
-          try {
-            localStorage.setItem('taqi_portfolio_cv_url', cvUrl);
-          } catch (e) {}
-        }
-      }
+      if (!res.ok && res.status !== 404) return; // database unreachable: keep the current link
+      const cvUrl = res.ok ? (await res.json())?.fields?.cvUrl?.stringValue : '';
+      const works = !!cvUrl && await opens(cvUrl);
+      useCv(works ? cvUrl : defaultCv);
+      try {
+        if (works) localStorage.setItem(CACHE_KEY, cvUrl);
+        else localStorage.removeItem(CACHE_KEY);
+      } catch (e) {}
     } catch (err) {
-      // Graceful fallback: keeps default assets/docs/Taqi.pdf
+      // Offline: keeps the current link
     }
   }
 
