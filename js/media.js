@@ -6,9 +6,15 @@
 window.TaqiMedia = (function () {
   const COVER = 'c_limit,w_800,f_auto,q_auto';
   const LIGHTBOX = 'c_limit,w_2000,h_2000,f_auto,q_auto';
-  const PREVIEW = 'so_0,du_8,c_limit,w_640,h_640,ac_none,q_auto:eco'; // first 8 seconds, silent
-  const FULL = 'c_limit,w_1920,h_1920,vc_h264,q_auto:good';
-  const ALL = [COVER, LIGHTBOX, PREVIEW, FULL];
+
+  // Some editors save a vertical video as a square file plus a "stretch me to 9:16" note.
+  // Resizing makes Cloudinary drop that note and the video comes out squashed, so
+  // videos are only resized when they are bigger than 1920px.
+  const PREVIEW = 'so_0,du_8,ac_none,vc_h264,q_auto:eco'; // first 8 seconds, silent
+  const PREVIEW_RESIZED = 'so_0,du_8,c_limit,w_1280,h_1280,ac_none,vc_h264,q_auto:eco';
+  const FULL = 'vc_h264,q_auto:good';
+  const FULL_RESIZED = 'c_limit,w_1920,h_1920,vc_h264,q_auto:good';
+  const ALL = [COVER, LIGHTBOX, PREVIEW, PREVIEW_RESIZED, FULL, FULL_RESIZED];
 
   // Long videos uploaded before durations were saved. They are already light per
   // second, and converting them would use up a lot of the Cloudinary allowance.
@@ -23,6 +29,17 @@ window.TaqiMedia = (function () {
     return /^https:\/\/res\.cloudinary\.com\/[^/]+\/(image|video)\/upload\//.test(clean)
       ? clean.replace(/\/upload\/(c_scale,w_\d+\/)?/, '/upload/' + transform + '/')
       : clean;
+  }
+
+  function isOversized(project) {
+    return Math.max(Number(project.width) || 0, Number(project.height) || 0) > 1920;
+  }
+
+  // Projects from before durations were saved already have a resized copy with the
+  // right shape (only the square files didn't), so keep using it
+  function fullTransform(project) {
+    const alreadyResized = !project.duration && Number(project.width) !== Number(project.height);
+    return isOversized(project) || alreadyResized ? FULL_RESIZED : FULL;
   }
 
   // Worth converting: over 2.5 Mbps, or over 5 MB when the duration isn't known
@@ -80,8 +97,8 @@ window.TaqiMedia = (function () {
   return {
     cover: (url) => resized(url, COVER),
     lightbox: (url) => resized(url, LIGHTBOX),
-    preview: (url) => resized(url, PREVIEW),
-    full: (project) => isHeavy(project) ? resized(project.mediaUrl, FULL) : (project.mediaUrl || ''),
+    preview: (project) => resized(project.mediaUrl, isOversized(project) ? PREVIEW_RESIZED : PREVIEW),
+    full: (project) => isHeavy(project) ? resized(project.mediaUrl, fullTransform(project)) : (project.mediaUrl || ''),
     setupCard
   };
 })();

@@ -142,7 +142,7 @@ function buildVideoCardHtml(project) {
   const category = escapeHtml(project.category || 'Animation');
   const description = escapeHtml(project.description || project.subtitle || '');
   const videoUrl = escapeHtml(TaqiMedia.full(project));
-  const previewUrl = escapeHtml(TaqiMedia.preview(project.mediaUrl));
+  const previewUrl = escapeHtml(TaqiMedia.preview(project));
   const posterUrl = escapeHtml(TaqiMedia.cover(project.thumbnailUrl));
   const behanceUrl = project.url ? escapeHtml(project.url) : '';
 

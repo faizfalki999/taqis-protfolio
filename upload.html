@@ -1658,7 +1658,7 @@
       const isVideo = project.mediaType === 'video';
       const main = isVideo ? TaqiMedia.full(project) : TaqiMedia.lightbox(project.mediaUrl);
       const extras = [TaqiMedia.cover(project.thumbnailUrl)];
-      if (isVideo) extras.push(TaqiMedia.preview(project.mediaUrl));
+      if (isVideo) extras.push(TaqiMedia.preview(project));
       const sizeOf = async (url) => {
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -2474,7 +2474,7 @@
           <div class="manage-project-item" id="proj-card-${proj.id}">
             ${isVideo ? `
               <div class="manage-video-thumb-box" data-video-src="${playUrl}" data-title="${escapeHtml(title)}" data-category="${escapeHtml(category)}" style="position:relative; width:100%; height:150px; background:#000; overflow:hidden; cursor:pointer;" title="Click to play video with full sound">
-                <video class="manage-project-video" data-src="${TaqiMedia.preview(mediaUrl)}" data-poster="${thumb}" muted loop playsinline preload="none" style="width:100%; height:150px; object-fit:cover; display:block;"></video>
+                <video class="manage-project-video" data-src="${TaqiMedia.preview(proj)}" data-poster="${thumb}" muted loop playsinline preload="none" style="width:100%; height:150px; object-fit:cover; display:block;"></video>
                 <span style="position:absolute; top:8px; right:8px; background:rgba(229,9,20,0.9); color:#fff; font-size:10px; font-weight:700; padding:2px 6px; border-radius:3px; letter-spacing:1px; z-index:2;">VIDEO ▶</span>
                 <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.3); z-index:1; transition: background 0.2s;">
                   <span style="background:rgba(229,9,20,0.9); color:#fff; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; box-shadow:0 4px 12px rgba(0,0,0,0.6);">▶</span>

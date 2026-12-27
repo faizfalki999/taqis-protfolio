@@ -106,7 +106,7 @@
                 (isVid ? 
                   '<a href="#" class="project-card-link-wrapper project-video-trigger" data-video-src="' + media + '" data-title="' + title + '" data-category="' + cat + '" aria-label="Play ' + title + ' Video">' +
                   '<div class="project-card-thumb-wrap">' +
-                  '<video class="project-card-video" data-src="' + esc(TaqiMedia.preview(p.mediaUrl)) + '" data-poster="' + thumb + '" muted loop playsinline preload="none"></video>' +
+                  '<video class="project-card-video" data-src="' + esc(TaqiMedia.preview(p)) + '" data-poster="' + thumb + '" muted loop playsinline preload="none"></video>' +
                   '<div class="project-card-overlay"><span class="overlay-action-btn">WATCH VIDEO ▶</span></div>' +
                   '</div></a>' :
                   '<a href="' + (p.url || media) + '" class="project-card-link-wrapper ' + (p.url ? '' : 'image-preview-trigger') + '" data-img-src="' + media + '" data-title="' + title + '" ' + (p.url ? 'target="_blank" rel="noopener noreferrer"' : '') + '>' +
