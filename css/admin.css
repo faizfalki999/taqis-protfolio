@@ -5,7 +5,7 @@
 
 :root {
   /* Streetwear Paper & Ink Palette (Exact Match to index.html) */
-  --adm-bg-main: #f4f3ee;
+  --adm-bg-main: #e4e4e4;
   --adm-bg-surface: #ffffff;
   --adm-bg-elevated: #faf8f5;
   --adm-bg-dark: #191b1b;
@@ -44,8 +44,8 @@
   --font-adm-mono: 'Space Grotesk', monospace;
 
   /* Grid / Graph Paper Specs */
-  --grid-line: rgba(0, 0, 0, 0.065);
-  --grid-size: 28px;
+  --grid-line: rgba(0, 0, 0, 0.16);
+  --grid-size: clamp(25px, 3.2vw, 48px);
 
   /* Transitions */
   --adm-ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -58,7 +58,7 @@ html, body {
 }
 
 body.admin-theme {
-  background-color: #f4f3ee;
+  background-color: #e4e4e4;
   color: var(--adm-text-primary);
   font-family: var(--font-adm-body);
   line-height: 1.5;
@@ -75,15 +75,11 @@ body.admin-theme {
   background-image: 
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(125deg, rgba(255, 255, 255, 0.7) 0%, transparent 25%, rgba(0, 0, 0, 0.04) 30%, transparent 35%, rgba(255, 255, 255, 0.5) 55%, transparent 65%),
-    linear-gradient(235deg, transparent 20%, rgba(0, 0, 0, 0.035) 38%, rgba(255, 255, 255, 0.6) 42%, transparent 58%, rgba(0, 0, 0, 0.03) 75%, transparent 85%),
-    linear-gradient(35deg, rgba(255, 255, 255, 0.45) 0%, transparent 40%, rgba(0, 0, 0, 0.035) 60%, transparent 80%),
-    radial-gradient(ellipse 120% 80% at 15% 10%, rgba(255, 255, 255, 0.85) 0%, transparent 50%),
-    radial-gradient(ellipse 100% 70% at 85% 85%, rgba(0, 0, 0, 0.045) 0%, transparent 60%);
+    url("../assets/images/paper_crumpled.webp");
   background-size: 
     var(--grid-size) var(--grid-size),
     var(--grid-size) var(--grid-size),
-    auto, auto, auto, auto, auto;
+    cover;
   background-attachment: fixed;
 }
 

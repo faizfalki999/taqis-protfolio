@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f4f3ee">
+  <meta name="theme-color" content="#e4e4e4">
   <title>Project Upload Portal | Taqi Haider Admin</title>
   <meta name="description" content="Administrative project and asset upload console for Taqi Haider's portfolio.">
 
@@ -815,20 +815,6 @@
       transform: translate(-1px, -1px);
     }
 
-    .manage-project-tag-pill {
-      display: inline-block;
-      font-family: var(--font-adm-mono);
-      font-size: 0.65rem;
-      font-weight: 800;
-      color: #191b1b;
-      background: #faf8f5;
-      border: 1px solid #191b1b;
-      padding: 0.15rem 0.45rem;
-      border-radius: 3px;
-      margin-left: 0.4rem;
-      letter-spacing: 0.05em;
-    }
-
     .manage-project-order-badge {
       display: inline-flex;
       align-items: center;
@@ -1195,25 +1181,7 @@
           </div>
         </div>
 
-        <div class="upload-grid-2col">
-          <!-- Custom Tag / Card Badge -->
-          <div class="admin-form-group">
-            <label for="projectCategoryTag" class="admin-label">
-              Custom Card Badge / Tag (e.g. BRANDING // IDENTITY)
-            </label>
-            <input
-              type="text"
-              id="projectCategoryTag"
-              name="categoryTag"
-              class="admin-input"
-              style="padding-left: 1rem;"
-              placeholder="e.g. BRANDING // IDENTITY, 2D EXPLAINER, SHORT FILM"
-            >
-            <span style="font-size: 0.7rem; color: #a1a1aa; margin-top: 0.25rem; display: block;">
-              Displayed on card badge (<span class="project-card-category">&lt;span&gt;</span>). Defaults to category if empty.
-            </span>
-          </div>
-
+        <div>
           <!-- Placement Order -->
           <div class="admin-form-group">
             <label for="projectOrder" class="admin-label">
@@ -1232,22 +1200,6 @@
               Determines order on the page (1 = 1st card, 2 = 2nd card). Can be reordered anytime.
             </span>
           </div>
-        </div>
-
-        <!-- Tags -->
-        <div class="admin-form-group">
-          <label for="projectTags" class="admin-label">Tags (comma-separated)</label>
-          <input
-            type="text"
-            id="projectTags"
-            name="tags"
-            class="admin-input"
-            style="padding-left: 1rem;"
-            placeholder="Branding, Illustrator, Motion Design, After Effects, Typography"
-          >
-          <span style="font-size: 0.7rem; color: #a1a1aa; margin-top: 0.25rem; display: block;">
-            Keyword tags shown at bottom of the card.
-          </span>
         </div>
 
         <!-- Media Upload Dropzone -->
@@ -1402,7 +1354,7 @@
 
           <div class="success-details-wrap">
             <h3 class="success-proj-title" id="successTitle">PROJECT TITLE</h3>
-            <div class="success-proj-category" id="successCategoryMeta">CATEGORY // TAGS</div>
+            <div class="success-proj-category" id="successCategoryMeta">CATEGORY</div>
 
             <!-- Media URL -->
             <div class="cdn-link-box">
@@ -1534,7 +1486,7 @@
           <button type="button" class="manage-filter-tab" data-category="Video Editing & Reel">VIDEO EDITING</button>
         </div>
         <div style="background: #faf8f5; border: 1.5px solid #191b1b; box-shadow: 2px 2px 0px #191b1b; border-radius: 6px; padding: 0.65rem 0.85rem; margin-bottom: 1.25rem; font-size: 0.76rem; color: #444444; line-height: 1.45;">
-          💡 <strong>Placement Sequence:</strong> Projects appear on each page in the exact sequence shown below (<span style="color:#15803d; font-weight:700;">POS #1</span> displays first). Use <strong style="color: #191b1b;">▲</strong> and <strong style="color: #191b1b;">▼</strong> to swap placement instantly, or click <strong style="color: #191b1b;">EDIT</strong> to set a specific position.
+          💡 <strong>Placement Sequence:</strong> Projects appear on each page in the exact sequence shown below (<span style="color:#15803d; font-weight:700;">POS #1</span> displays first). Use <strong style="color: #191b1b;">▲</strong> and <strong style="color: #191b1b;">▼</strong> to swap placement instantly, or click <strong style="color: #191b1b;">EDIT</strong> to set a specific position. The first 3 projects in each category also appear in <strong style="color: #191b1b;">My Work</strong> on the home page.
         </div>
 
         <div id="manageProjectsLoading" style="color: var(--adm-text-muted); font-size: 0.85rem; padding: 1.5rem; text-align: center;">
@@ -1551,7 +1503,7 @@
         <div class="edit-thumb-header">
           <div>
             <h3 class="edit-thumb-title">EDIT PROJECT DETAILS</h3>
-            <p class="edit-thumb-sub" id="editModalProjTitle">Update title, category, tags, and media cover</p>
+            <p class="edit-thumb-sub" id="editModalProjTitle">Update title, category, and media cover</p>
           </div>
           <button type="button" class="edit-thumb-close-btn" id="closeEditProjectModalBtn" aria-label="Close modal">×</button>
         </div>
@@ -1577,14 +1529,8 @@
             </div>
 
             <div class="edit-project-grid-2col" style="margin-bottom: 1rem;">
-              <!-- Custom Card Tag / Badge -->
-              <div class="admin-form-group">
-                <label for="editCategoryTagInput" class="admin-label">Custom Badge / Tag (e.g. LOGO IDENT)</label>
-                <input type="text" id="editCategoryTagInput" class="admin-input" style="padding-left: 1rem;" placeholder="e.g. LOGO IDENT, BRANDING // IDENTITY">
-              </div>
-
               <!-- Subtitle -->
-              <div class="admin-form-group">
+              <div class="admin-form-group" style="grid-column: 1 / -1;">
                 <label for="editProjectSubtitle" class="admin-label">Short Subtitle</label>
                 <input type="text" id="editProjectSubtitle" class="admin-input" style="padding-left: 1rem;" placeholder="e.g. Comprehensive identity and brand system">
               </div>
@@ -1602,12 +1548,6 @@
                 <label for="editProjectOrder" class="admin-label">Placement Position / Order #</label>
                 <input type="number" id="editProjectOrder" class="admin-input" style="padding-left: 1rem;" placeholder="e.g. 1 for top spot" min="1">
               </div>
-            </div>
-
-            <!-- Tags -->
-            <div class="admin-form-group" style="margin-bottom: 1rem;">
-              <label for="editProjectTags" class="admin-label">Tags (comma-separated)</label>
-              <input type="text" id="editProjectTags" class="admin-input" style="padding-left: 1rem;" placeholder="INTRO IDENT, BRAND SYSTEM, KINETIC">
             </div>
 
             <!-- Description -->
@@ -1979,11 +1919,9 @@
         const draft = {
           title: document.getElementById('projectTitle').value,
           category: document.getElementById('projectCategory').value,
-          categoryTag: document.getElementById('projectCategoryTag')?.value || '',
           order: document.getElementById('projectOrder')?.value || '',
           subtitle: document.getElementById('projectSubtitle').value,
           url: document.getElementById('projectUrl').value,
-          tags: document.getElementById('projectTags').value,
           description: document.getElementById('projectDescription').value,
           savedAt: new Date().toLocaleTimeString()
         };
@@ -1998,15 +1936,11 @@
           if (draft.title && !document.getElementById('projectTitle').value) {
             document.getElementById('projectTitle').value = draft.title || '';
             document.getElementById('projectCategory').value = draft.category || '2D Animation & Motion';
-            if (document.getElementById('projectCategoryTag')) {
-              document.getElementById('projectCategoryTag').value = draft.categoryTag || '';
-            }
             if (draft.order && document.getElementById('projectOrder')) {
               document.getElementById('projectOrder').value = draft.order;
             }
             document.getElementById('projectSubtitle').value = draft.subtitle || '';
             document.getElementById('projectUrl').value = draft.url || '';
-            document.getElementById('projectTags').value = draft.tags || '';
             document.getElementById('projectDescription').value = draft.description || '';
           }
         } catch (e) {}
@@ -2020,12 +1954,10 @@
 
         const title = document.getElementById('projectTitle').value.trim();
         const category = document.getElementById('projectCategory').value;
-        const categoryTag = (document.getElementById('projectCategoryTag')?.value || '').trim() || category;
         const orderVal = document.getElementById('projectOrder')?.value.trim();
         const parsedOrder = orderVal ? parseInt(orderVal, 10) : null;
         const subtitle = document.getElementById('projectSubtitle').value.trim();
         const projectUrl = document.getElementById('projectUrl').value.trim();
-        const tags = document.getElementById('projectTags').value.trim();
         const description = document.getElementById('projectDescription').value.trim();
 
         if (!title) {
@@ -2113,11 +2045,9 @@
               const projectRecord = {
                 title: title,
                 category: category,
-                categoryTag: categoryTag,
                 order: Number.isInteger(parsedOrder) ? parsedOrder : 9999,
                 subtitle: subtitle,
                 url: projectUrl,
-                tags: tags.split(',').map(t => t.trim()).filter(Boolean),
                 description: description,
                 mediaUrl: resData.secure_url,
                 thumbnailUrl: autoThumbnail,
@@ -2202,8 +2132,7 @@
 
       firestoreDocBadge.textContent = `DOC: #${firestoreDocId}`;
       successTitle.textContent = project.title;
-      const displayBadge = project.categoryTag ? `${project.categoryTag} (${project.category})` : project.category;
-      successCategoryMeta.textContent = `${displayBadge} // ${project.tags.join(', ') || 'No tags'}`;
+      successCategoryMeta.textContent = project.category;
       successTimestamp.textContent = new Date().toLocaleTimeString();
       
       cloudinaryUrlInput.value = cdnData.secure_url;
@@ -2498,11 +2427,30 @@
       }
 
       manageProjectsGrid.style.display = 'grid';
+      // The first 3 projects of each category fill that category's pile on the home page (js/home-work.js)
+      const homeProjectIds = new Set();
+      [
+        ['graphic', 'brand', 'design', 'identity', 'logo', 'poster'],
+        ['animat', 'motion', 'explainer', 'rig', '2d'],
+        ['video', 'edit', 'cut', 'reel', 'film']
+      ].forEach(words => {
+        const publishedMs = p => p.createdAt?.toMillis?.() || Date.parse(p.publishedAt || '') || 0;
+        manageAllProjects
+          .filter(p => words.some(w => (p.category || '').toLowerCase().includes(w)))
+          .sort((a, b) => getProjectSortOrder(a) - getProjectSortOrder(b) || publishedMs(b) - publishedMs(a))
+          .slice(0, 3)
+          .forEach(p => homeProjectIds.add(p.id));
+      });
+
       manageProjectsGrid.innerHTML = filtered.map((proj, idx) => {
         const thumb = proj.thumbnailUrl || proj.mediaUrl || 'https://via.placeholder.com/400x250?text=No+Preview';
         const title = proj.title || 'Untitled Project';
         const category = proj.category || 'General';
-        const categoryTag = proj.categoryTag || '';
+        // NEW badge: same 3-day rule as the public cards in js/portfolio-projects.js
+        const createdMs = proj.createdAt?.toMillis?.() || Date.parse(proj.publishedAt || '');
+        const newMsLeft = createdMs + 3 * 24 * 60 * 60 * 1000 - Date.now();
+        const newHoursLeft = Math.ceil(newMsLeft / 3600000);
+        const newLeftLabel = newHoursLeft > 24 ? `${Math.ceil(newHoursLeft / 24)}D LEFT` : `${newHoursLeft}H LEFT`;
         const desc = proj.description || 'No description provided';
         const mediaUrl = proj.mediaUrl || '#';
         const isVideo = proj.mediaType === 'video';
@@ -2524,8 +2472,9 @@
             <div class="manage-project-body">
               <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.35rem;">
                 <span class="manage-project-category" style="margin-bottom:0;">${escapeHtml(category)}</span>
-                ${categoryTag ? `<span class="manage-project-tag-pill">${escapeHtml(categoryTag)}</span>` : ''}
+                ${newMsLeft > 0 ? `<span class="dynamic-drop-badge" style="margin-left:0;" title="The NEW badge disappears from the site 3 days after publishing">NEW · ${newLeftLabel}</span>` : ''}
                 <span class="manage-project-order-badge" title="Card sequence position on portfolio page">POS #${displayOrder}</span>
+                ${homeProjectIds.has(proj.id) ? '<span class="manage-project-order-badge" style="margin-left:0; color:#ffffff; background:#191b1b; border-color:#191b1b;" title="Shown in the My Work section of the home page">ON HOME PAGE</span>' : ''}
               </div>
               <h4 class="manage-project-name">${escapeHtml(title)}</h4>
               <p class="manage-project-desc">${escapeHtml(desc)}</p>
@@ -2561,22 +2510,13 @@
           video.muted = true;
           video.defaultMuted = true;
           video.playsInline = true;
-          let playPromise = null;
           item.addEventListener('mouseenter', () => {
             video.muted = true;
-            playPromise = video.play();
-            if (playPromise !== undefined) playPromise.catch(() => {});
+            video.play().catch(() => {});
           });
           item.addEventListener('mouseleave', () => {
-            if (playPromise !== null) {
-              playPromise.then(() => {
-                video.pause();
-                video.currentTime = 0;
-              }).catch(() => {});
-            } else {
-              video.pause();
-              video.currentTime = 0;
-            }
+            video.pause();
+            video.load(); // back to the thumbnail (rewinding would show the first frame instead)
           });
         }
       });
@@ -2812,11 +2752,9 @@
     const editModalProjTitle = document.getElementById('editModalProjTitle');
     const editProjectTitle = document.getElementById('editProjectTitle');
     const editProjectCategory = document.getElementById('editProjectCategory');
-    const editCategoryTagInput = document.getElementById('editCategoryTagInput');
     const editProjectOrder = document.getElementById('editProjectOrder');
     const editProjectSubtitle = document.getElementById('editProjectSubtitle');
     const editProjectUrl = document.getElementById('editProjectUrl');
-    const editProjectTags = document.getElementById('editProjectTags');
     const editProjectDescription = document.getElementById('editProjectDescription');
     const editModalCurrentThumb = document.getElementById('editModalCurrentThumb');
     const editThumbFileInput = document.getElementById('editThumbFileInput');
@@ -2834,13 +2772,11 @@
       editModalProjTitle.textContent = `Editing: ${project.title || 'Untitled Project'}`;
       editProjectTitle.value = project.title || '';
       editProjectCategory.value = project.category || '2D Animation & Motion';
-      editCategoryTagInput.value = project.categoryTag || '';
       if (editProjectOrder) {
         editProjectOrder.value = (typeof project.order === 'number' && !isNaN(project.order)) ? project.order : '';
       }
       editProjectSubtitle.value = project.subtitle || '';
       editProjectUrl.value = project.url || '';
-      editProjectTags.value = Array.isArray(project.tags) ? project.tags.join(', ') : (project.tags || '');
       editProjectDescription.value = project.description || '';
 
       const currentThumb = project.thumbnailUrl || project.mediaUrl || '';
@@ -2928,21 +2864,17 @@
           }
 
           const categoryVal = editProjectCategory.value;
-          const categoryTagVal = editCategoryTagInput.value.trim() || categoryVal;
           const orderValStr = editProjectOrder?.value.trim();
           const parsedOrder = orderValStr ? parseInt(orderValStr, 10) : null;
           const subtitleVal = editProjectSubtitle.value.trim();
           const urlVal = editProjectUrl.value.trim();
-          const tagsVal = editProjectTags.value.split(',').map(t => t.trim()).filter(Boolean);
           const descVal = editProjectDescription.value.trim();
 
           const updatePayload = {
             title: newTitle,
             category: categoryVal,
-            categoryTag: categoryTagVal,
             subtitle: subtitleVal,
             url: urlVal,
-            tags: tagsVal,
             description: descVal,
             updatedAt: serverTimestamp()
           };

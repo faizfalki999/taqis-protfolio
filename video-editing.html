@@ -86,14 +86,19 @@
             var el = document.getElementById('dynamicProjectsList');
             if (!el) return;
             function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+            // NEW badge shows for 3 days after publishing (keep in sync with js/portfolio-projects.js)
+            function isNew(p) {
+              var c = p.createdAt;
+              var t = (c && typeof c.seconds === 'number') ? c.seconds * 1000 : (typeof c === 'number' ? c : Date.parse(p.publishedAt || ''));
+              return Date.now() - t < 3 * 24 * 60 * 60 * 1000;
+            }
             el.innerHTML = matching.map(function(p) {
               var title = esc(p.title || 'Untitled');
-              var cat = esc(p.categoryTag || p.category || 'Video Editing');
+              var cat = esc(p.category || 'Video Editing');
               var desc = esc(p.description || p.subtitle || '');
               var media = esc(p.mediaUrl || '');
               var thumb = esc(p.thumbnailUrl || p.mediaUrl || '');
               var isVid = p.mediaType === 'video';
-              var tags = (p.tags || []).map(function(t) { return '<span class="card-tag">' + esc(t) + '</span>'; }).join('');
               return '<article class="project-grid-card">' +
                 (isVid ? 
                   '<a href="#" class="project-card-link-wrapper project-video-trigger" data-video-src="' + media + '" data-title="' + title + '" data-category="' + cat + '" aria-label="Play ' + title + ' Video">' +
@@ -107,10 +112,9 @@
                   '</div></a>'
                 ) +
                 '<div class="project-card-body">' +
-                '<div class="project-card-meta-top"><span class="project-card-category">' + cat + '</span><span class="dynamic-drop-badge">NEW</span></div>' +
+                (isNew(p) ? '<div class="project-card-meta-top"><span class="dynamic-drop-badge">NEW</span></div>' : '') +
                 '<h2 class="project-card-title"><a href="#" class="project-video-trigger" data-video-src="' + media + '" data-title="' + title + '" data-category="' + cat + '">' + title + '</a></h2>' +
                 (desc ? '<p class="project-card-subtitle">' + desc + '</p>' : '') +
-                (tags ? '<div class="project-card-tags">' + tags + '</div>' : '') +
                 '<div class="project-card-footer">' +
                 (isVid ? '<button type="button" class="card-play-btn project-video-trigger" data-video-src="' + media + '" data-title="' + title + '" data-category="' + cat + '"><span>Play Video</span><span>▶</span></button>' : '<button type="button" class="card-behance-btn"><span>View</span><span class="arrow-up-right">↗</span></button>') +
                 '</div>' +
@@ -149,6 +153,20 @@
       </div>
     </div>
   </footer>
+
+  <!-- Floating "Available for Hire" Notification Toast Card -->
+  <div class="hire-toast-card" id="hireToast">
+    <div class="toast-avatar">
+      <img src="assets/images/taqi_avatar_circle.png" alt="Taqi Haider" class="toast-avatar-img">
+      <span class="avatar-status-dot"></span>
+    </div>
+    <div class="toast-content">
+      <div class="toast-title">Available to hire</div>
+      <div class="toast-subtitle">Open for freelance & art direction</div>
+    </div>
+    <a href="mailto:mtaqi5771@gmail.com" class="toast-btn">Hire me</a>
+    <button class="toast-close-btn" id="toastCloseBtn" aria-label="Close notification">×</button>
+  </div>
 
   <!-- Video Player Modal Lightbox -->
   <div class="video-modal-backdrop" id="portfolioVideoModal" role="dialog" aria-modal="true" aria-hidden="true">

@@ -125,9 +125,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const toastCloseBtn = document.getElementById('toastCloseBtn');
   const hireToast = document.getElementById('hireToast');
 
+  // The card is on every page, so once closed it stays closed for the rest of the visit
+  const HIRE_CLOSED_KEY = 'taqi_hire_card_closed';
+  try {
+    if (hireToast && sessionStorage.getItem(HIRE_CLOSED_KEY)) hireToast.style.display = 'none';
+  } catch (e) {}
+
   if (toastCloseBtn && hireToast) {
     toastCloseBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      try { sessionStorage.setItem(HIRE_CLOSED_KEY, '1'); } catch (err) {}
       hireToast.style.transform = 'translateY(20px) scale(0.9)';
       hireToast.style.opacity = '0';
       hireToast.style.pointerEvents = 'none';
@@ -353,20 +360,12 @@ document.addEventListener('DOMContentLoaded', () => {
   videoCards.forEach(card => {
     const video = card.querySelector('video.project-card-video');
     if (video) {
-      let playPromise = null;
       card.addEventListener('mouseenter', () => {
-        playPromise = video.play();
+        video.play().catch(() => {});
       });
       card.addEventListener('mouseleave', () => {
-        if (playPromise !== null) {
-          playPromise.then(() => {
-            video.pause();
-            video.currentTime = 0;
-          }).catch(() => {});
-        } else {
-          video.pause();
-          video.currentTime = 0;
-        }
+        video.pause();
+        video.load(); // back to the thumbnail (rewinding would show the first frame instead)
       });
     }
   });

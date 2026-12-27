@@ -70,15 +70,31 @@ function matchesCategory(projectCategory, sectionCategory) {
   return p.includes(s) || s.includes(p);
 }
 
+// NEW badge shows for 3 days after publishing, then disappears.
+// createdAt is a Firestore Timestamp live, or a plain {seconds} object from the local cache.
+const NEW_BADGE_MS = 3 * 24 * 60 * 60 * 1000;
+
+function isNewProject(project) {
+  const created = project.createdAt;
+  const publishedAt = typeof created?.seconds === 'number'
+    ? created.seconds * 1000
+    : (typeof created === 'number' ? created : Date.parse(project.publishedAt || ''));
+  return Date.now() - publishedAt < NEW_BADGE_MS;
+}
+
+function buildNewBadgeHtml(project) {
+  return isNewProject(project)
+    ? '<div class="project-card-meta-top"><span class="dynamic-drop-badge">NEW</span></div>'
+    : '';
+}
+
 // Build Card HTML for an Image Project
 function buildImageCardHtml(project) {
   const title = escapeHtml(project.title || 'Untitled Project');
-  const category = escapeHtml(project.categoryTag || project.category || 'Visual Design');
   const description = escapeHtml(project.description || project.subtitle || '');
   const thumbUrl = escapeHtml(project.thumbnailUrl || project.mediaUrl || '');
   const fullUrl = escapeHtml(project.mediaUrl || '');
   const behanceUrl = project.url ? escapeHtml(project.url) : '';
-  const tagsHtml = (project.tags || []).map(t => `<span class="card-tag">${escapeHtml(t)}</span>`).join('');
 
   const linkHref = behanceUrl || fullUrl || '#';
   const isExternal = Boolean(behanceUrl);
@@ -98,15 +114,11 @@ function buildImageCardHtml(project) {
         </div>
       </a>
       <div class="project-card-body">
-        <div class="project-card-meta-top">
-          <span class="project-card-category">${category}</span>
-          <span class="dynamic-drop-badge">NEW</span>
-        </div>
+        ${buildNewBadgeHtml(project)}
         <h2 class="project-card-title">
           <a href="${linkHref}" ${linkAttrs}>${title}</a>
         </h2>
         ${description ? `<p class="project-card-subtitle">${description}</p>` : ''}
-        ${tagsHtml ? `<div class="project-card-tags">${tagsHtml}</div>` : ''}
         <div class="project-card-footer">
           ${isExternal 
             ? `<a href="${behanceUrl}" class="card-behance-btn" target="_blank" rel="noopener noreferrer">
@@ -127,12 +139,11 @@ function buildImageCardHtml(project) {
 // Build Card HTML for a Video Project
 function buildVideoCardHtml(project) {
   const title = escapeHtml(project.title || 'Untitled Video');
-  const category = escapeHtml(project.categoryTag || project.category || 'Animation');
+  const category = escapeHtml(project.category || 'Animation');
   const description = escapeHtml(project.description || project.subtitle || '');
   const videoUrl = escapeHtml(project.mediaUrl || '');
   const posterUrl = escapeHtml(project.thumbnailUrl || '');
   const behanceUrl = project.url ? escapeHtml(project.url) : '';
-  const tagsHtml = (project.tags || []).map(t => `<span class="card-tag">${escapeHtml(t)}</span>`).join('');
 
   return `
     <article class="project-grid-card">
@@ -150,15 +161,11 @@ function buildVideoCardHtml(project) {
         </div>
       </a>
       <div class="project-card-body">
-        <div class="project-card-meta-top">
-          <span class="project-card-category">${category}</span>
-          <span class="dynamic-drop-badge">NEW</span>
-        </div>
+        ${buildNewBadgeHtml(project)}
         <h2 class="project-card-title">
           <a href="#" class="project-video-trigger" data-video-src="${videoUrl}" data-title="${title}" data-category="${category}">${title}</a>
         </h2>
         ${description ? `<p class="project-card-subtitle">${description}</p>` : ''}
-        ${tagsHtml ? `<div class="project-card-tags">${tagsHtml}</div>` : ''}
         <div class="project-card-footer">
           <button type="button" class="card-play-btn project-video-trigger" data-video-src="${videoUrl}" data-title="${title}" data-category="${category}">
             <span>Play Video</span>
@@ -482,24 +489,13 @@ function renderCategoryProjects(docs, targetCategory, dynamicContainer) {
       video.muted = true;
       video.defaultMuted = true;
       video.playsInline = true;
-      let playPromise = null;
       card.addEventListener('mouseenter', () => {
         video.muted = true;
-        playPromise = video.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(() => {});
-        }
+        video.play().catch(() => {});
       });
       card.addEventListener('mouseleave', () => {
-        if (playPromise !== null) {
-          playPromise.then(() => {
-            video.pause();
-            video.currentTime = 0;
-          }).catch(() => {});
-        } else {
-          video.pause();
-          video.currentTime = 0;
-        }
+        video.pause();
+        video.load(); // back to the thumbnail (rewinding would show the first frame instead)
       });
     }
   });
