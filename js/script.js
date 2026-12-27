@@ -354,23 +354,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // =========================================================================
-  // 7. VIDEO CARD HOVER PREVIEWS
-  // =========================================================================
-  const videoCards = document.querySelectorAll('.project-grid-card');
-  videoCards.forEach(card => {
-    const video = card.querySelector('video.project-card-video');
-    if (video) {
-      card.addEventListener('mouseenter', () => {
-        video.play().catch(() => {});
-      });
-      card.addEventListener('mouseleave', () => {
-        video.pause();
-        video.load(); // back to the thumbnail (rewinding would show the first frame instead)
-      });
-    }
-  });
-
-  // =========================================================================
   // 8. DYNAMIC CV LINK SYNCHRONIZATION (Syncs with Admin Panel Upload)
   // =========================================================================
   async function initDynamicCv() {

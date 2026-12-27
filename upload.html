@@ -1048,6 +1048,9 @@
   </style>
 
   <!-- Firebase SDK Import Map -->
+  <!-- Smaller Cloudinary copies + lazy loading -->
+  <script src="js/media.js"></script>
+
   <script type="importmap">
   {
     "imports": {
@@ -1220,7 +1223,7 @@
               <line x1="12" y1="3" x2="12" y2="15"></line>
             </svg>
             <div class="dropzone-title">Click to browse or drag &amp; drop media file</div>
-            <div class="dropzone-sub">PNG, JPG, WebP, GIF, MP4, or WebM (Direct to Cloudinary)</div>
+            <div class="dropzone-sub">PNG, JPG, WebP, GIF, MP4, or WebM. Made smaller for visitors automatically</div>
           </div>
 
           <!-- Local Preview Box -->
@@ -1355,6 +1358,7 @@
           <div class="success-details-wrap">
             <h3 class="success-proj-title" id="successTitle">PROJECT TITLE</h3>
             <div class="success-proj-category" id="successCategoryMeta">CATEGORY</div>
+            <p id="lighterCopyStatus" role="status" style="margin: 0.5rem 0; font-size: 0.85rem; font-weight: 600; color: #191b1b;"></p>
 
             <!-- Media URL -->
             <div class="cdn-link-box">
@@ -1659,6 +1663,53 @@
     const CLOUDINARY_UPLOAD_PRESET = "ozgarxqn";
     const CLOUDINARY_AUTO_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`;
 
+    // Shrink big PNG/JPG images in the browser before they are uploaded (max 2400px, WebP)
+    async function shrinkImage(file) {
+      if (!['image/png', 'image/jpeg'].includes(file.type)) return file;
+      try {
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise(done => canvas.toBlob(done, 'image/webp', 0.92));
+        if (!blob || blob.type !== 'image/webp' || blob.size >= file.size) return file;
+        return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' });
+      } catch (err) {
+        console.warn('Could not shrink image, uploading the original:', err);
+        return file;
+      }
+    }
+
+    // Ask Cloudinary for the smaller copies now, so the first visitor doesn't wait for them
+    async function prepareLighterCopies(project) {
+      const isVideo = project.mediaType === 'video';
+      const main = isVideo ? TaqiMedia.full(project) : TaqiMedia.lightbox(project.mediaUrl);
+      const extras = [TaqiMedia.cover(project.thumbnailUrl)];
+      if (isVideo) extras.push(TaqiMedia.preview(project.mediaUrl));
+      const sizeOf = async (url) => {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return (await res.arrayBuffer()).byteLength; // a fresh copy doesn't report its size up front
+      };
+      const mb = (bytes) => (bytes / 1048576).toFixed(1) + ' MB';
+      const show = (text) => { lighterCopyStatus.textContent = text; };
+
+      show(isVideo ? 'Making a lighter version for visitors. Keep this page open for a minute...' : 'Making a lighter version for visitors...');
+      const alreadyLight = main === project.mediaUrl;
+      const [mainResult, ...extraResults] = await Promise.allSettled([alreadyLight ? project.fileBytes : sizeOf(main), ...extras.map(sizeOf)]);
+      if ([mainResult, ...extraResults].some(r => r.status === 'rejected')) {
+        show('Your project is live. A lighter version could not be made for all of it, so visitors get the original file there.');
+      } else if (alreadyLight) {
+        show(`✓ This video is already light (${mb(project.fileBytes)}). Its cover and hover preview were made smaller.`);
+      } else {
+        show(`✓ Lighter version ready: ${mb(project.fileBytes)} → ${mb(mainResult.value)}`);
+      }
+    }
+
     // Reusable Cloudinary Upload Helper with automatic fallback for documents/PDFs
     function uploadFileToCloudinary(file, onProgress, resourceType = 'auto') {
       return new Promise((resolve, reject) => {
@@ -1789,6 +1840,7 @@
     const cloudinaryUrlInput = document.getElementById('cloudinaryUrlInput');
     const copyUrlBtn = document.getElementById('copyUrlBtn');
     const openCdnLink = document.getElementById('openCdnLink');
+    const lighterCopyStatus = document.getElementById('lighterCopyStatus');
     const thumbnailUrlInput = document.getElementById('thumbnailUrlInput');
     const copyThumbBtn = document.getElementById('copyThumbBtn');
     const openThumbLink = document.getElementById('openThumbLink');
@@ -1949,7 +2001,7 @@
 
     // 4. Form Submission: Cloudinary Media Upload -> Firestore Document Creation
     if (uploadForm) {
-      uploadForm.addEventListener('submit', (e) => {
+      uploadForm.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         const title = document.getElementById('projectTitle').value.trim();
@@ -1993,7 +2045,7 @@
 
         // Prepare FormData for Cloudinary unsigned upload
         const formData = new FormData();
-        formData.append('file', selectedFile);
+        formData.append('file', await shrinkImage(selectedFile));
         formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
         formData.append('cloud_name', CLOUDINARY_CLOUD_NAME);
         formData.append('folder', 'taqi_portfolio');
@@ -2057,6 +2109,7 @@
                 fileBytes: resData.bytes || 0,
                 width: resData.width || null,
                 height: resData.height || null,
+                duration: resData.duration || null, // seconds, videos only
                 authorEmail: auth.currentUser?.email || 'admin@taqihaider.com',
                 authorUid: auth.currentUser?.uid || '',
                 createdAt: serverTimestamp(),
@@ -2085,6 +2138,7 @@
 
               // Reveal Success Card with Firestore Doc ID and URLs
               displayUploadSuccess(projectRecord, resData, autoThumbnail, docRef.id);
+              prepareLighterCopies(projectRecord).catch(err => console.warn('Lighter copies:', err));
 
             } catch (err) {
               console.error('Firestore or parsing error:', err);
@@ -2443,7 +2497,7 @@
       });
 
       manageProjectsGrid.innerHTML = filtered.map((proj, idx) => {
-        const thumb = proj.thumbnailUrl || proj.mediaUrl || 'https://via.placeholder.com/400x250?text=No+Preview';
+        const thumb = TaqiMedia.cover(proj.thumbnailUrl || proj.mediaUrl) || 'https://via.placeholder.com/400x250?text=No+Preview';
         const title = proj.title || 'Untitled Project';
         const category = proj.category || 'General';
         // NEW badge: same 3-day rule as the public cards in js/portfolio-projects.js
@@ -2454,13 +2508,14 @@
         const desc = proj.description || 'No description provided';
         const mediaUrl = proj.mediaUrl || '#';
         const isVideo = proj.mediaType === 'video';
+        const playUrl = isVideo ? TaqiMedia.full(proj) : mediaUrl;
         const displayOrder = idx + 1;
 
         return `
           <div class="manage-project-item" id="proj-card-${proj.id}">
             ${isVideo ? `
-              <div class="manage-video-thumb-box" data-video-src="${mediaUrl}" data-title="${escapeHtml(title)}" data-category="${escapeHtml(category)}" style="position:relative; width:100%; height:150px; background:#000; overflow:hidden; cursor:pointer;" title="Click to play video with full sound">
-                <video class="manage-project-video" src="${mediaUrl}" poster="${thumb}" muted loop playsinline preload="metadata" style="width:100%; height:150px; object-fit:cover; display:block;"></video>
+              <div class="manage-video-thumb-box" data-video-src="${playUrl}" data-title="${escapeHtml(title)}" data-category="${escapeHtml(category)}" style="position:relative; width:100%; height:150px; background:#000; overflow:hidden; cursor:pointer;" title="Click to play video with full sound">
+                <video class="manage-project-video" data-src="${TaqiMedia.preview(mediaUrl)}" data-poster="${thumb}" muted loop playsinline preload="none" style="width:100%; height:150px; object-fit:cover; display:block;"></video>
                 <span style="position:absolute; top:8px; right:8px; background:rgba(229,9,20,0.9); color:#fff; font-size:10px; font-weight:700; padding:2px 6px; border-radius:3px; letter-spacing:1px; z-index:2;">VIDEO ▶</span>
                 <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.3); z-index:1; transition: background 0.2s;">
                   <span style="background:rgba(229,9,20,0.9); color:#fff; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; box-shadow:0 4px 12px rgba(0,0,0,0.6);">▶</span>
@@ -2483,7 +2538,7 @@
                   <button type="button" class="btn-move-order btn-move-up" data-id="${proj.id}" data-idx="${idx}" title="Move Up in placement" ${idx === 0 ? 'disabled' : ''}>▲</button>
                   <button type="button" class="btn-move-order btn-move-down" data-id="${proj.id}" data-idx="${idx}" title="Move Down in placement" ${idx === filtered.length - 1 ? 'disabled' : ''}>▼</button>
                 </div>
-                ${isVideo ? `<button type="button" class="btn-play-admin-video" data-video-src="${mediaUrl}" data-title="${escapeHtml(title)}" data-category="${escapeHtml(category)}" style="background:#e50914; color:#fff; border:none; padding:0.35rem 0.65rem; border-radius:4px; font-size:0.75rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:0.25rem;" title="Play video with full sound">▶ PLAY</button>` : ''}
+                ${isVideo ? `<button type="button" class="btn-play-admin-video" data-video-src="${playUrl}" data-title="${escapeHtml(title)}" data-category="${escapeHtml(category)}" style="background:#e50914; color:#fff; border:none; padding:0.35rem 0.65rem; border-radius:4px; font-size:0.75rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:0.25rem;" title="Play video with full sound">▶ PLAY</button>` : ''}
                 <a href="${mediaUrl}" target="_blank" rel="noopener noreferrer" class="btn-view-project">VIEW ↗</a>
                 <button type="button" class="btn-edit-project" data-id="${proj.id}">
                   <span>✏️</span>
@@ -2503,23 +2558,8 @@
       const activeProjectsMap = new Map();
       filtered.forEach(p => activeProjectsMap.set(p.id, p));
 
-      // Attach video hover preview for manage items
-      manageProjectsGrid.querySelectorAll('.manage-project-item').forEach(item => {
-        const video = item.querySelector('video.manage-project-video');
-        if (video) {
-          video.muted = true;
-          video.defaultMuted = true;
-          video.playsInline = true;
-          item.addEventListener('mouseenter', () => {
-            video.muted = true;
-            video.play().catch(() => {});
-          });
-          item.addEventListener('mouseleave', () => {
-            video.pause();
-            video.load(); // back to the thumbnail (rewinding would show the first frame instead)
-          });
-        }
-      });
+      // Covers and hover previews load only when needed
+      manageProjectsGrid.querySelectorAll('.manage-project-item').forEach(TaqiMedia.setupCard);
 
       // Attach Reorder Handlers (Move Up ▲)
       manageProjectsGrid.querySelectorAll('.btn-move-up').forEach(btn => {
@@ -2854,7 +2894,7 @@
           if (thumbFile) {
             editProjectProgressWrap.style.display = 'block';
             editProjectProgressText.textContent = `Uploading new cover image (${thumbFile.name})...`;
-            const cdnRes = await uploadFileToCloudinary(thumbFile, (percent) => {
+            const cdnRes = await uploadFileToCloudinary(await shrinkImage(thumbFile), (percent) => {
               editProjectProgressBar.style.width = `${percent}%`;
               editProjectProgressPercent.textContent = `${percent}%`;
             });

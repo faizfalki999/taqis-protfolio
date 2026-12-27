@@ -92,8 +92,8 @@ function buildNewBadgeHtml(project) {
 function buildImageCardHtml(project) {
   const title = escapeHtml(project.title || 'Untitled Project');
   const description = escapeHtml(project.description || project.subtitle || '');
-  const thumbUrl = escapeHtml(project.thumbnailUrl || project.mediaUrl || '');
-  const fullUrl = escapeHtml(project.mediaUrl || '');
+  const thumbUrl = escapeHtml(TaqiMedia.cover(project.thumbnailUrl || project.mediaUrl));
+  const fullUrl = escapeHtml(TaqiMedia.lightbox(project.mediaUrl));
   const behanceUrl = project.url ? escapeHtml(project.url) : '';
 
   const linkHref = behanceUrl || fullUrl || '#';
@@ -141,8 +141,9 @@ function buildVideoCardHtml(project) {
   const title = escapeHtml(project.title || 'Untitled Video');
   const category = escapeHtml(project.category || 'Animation');
   const description = escapeHtml(project.description || project.subtitle || '');
-  const videoUrl = escapeHtml(project.mediaUrl || '');
-  const posterUrl = escapeHtml(project.thumbnailUrl || '');
+  const videoUrl = escapeHtml(TaqiMedia.full(project));
+  const previewUrl = escapeHtml(TaqiMedia.preview(project.mediaUrl));
+  const posterUrl = escapeHtml(TaqiMedia.cover(project.thumbnailUrl));
   const behanceUrl = project.url ? escapeHtml(project.url) : '';
 
   return `
@@ -153,7 +154,7 @@ function buildVideoCardHtml(project) {
          data-category="${category}"
          aria-label="Play ${title} Video">
         <div class="project-card-thumb-wrap">
-          <video class="project-card-video" src="${videoUrl}" poster="${posterUrl}" muted loop playsinline preload="metadata" controlslist="nodownload" disablepictureinpicture oncontextmenu="return false;"></video>
+          <video class="project-card-video" data-src="${previewUrl}" data-poster="${posterUrl}" muted loop playsinline preload="none" controlslist="nodownload" disablepictureinpicture oncontextmenu="return false;"></video>
           <div class="project-card-overlay">
             <span class="overlay-action-btn">WATCH VIDEO ▶</span>
           </div>
@@ -481,23 +482,8 @@ function renderCategoryProjects(docs, targetCategory, dynamicContainer) {
     return p.mediaType === 'video' ? buildVideoCardHtml(p) : buildImageCardHtml(p);
   }).join('');
 
-  // Attach video hover preview
-  dynamicContainer.querySelectorAll('.project-grid-card').forEach(card => {
-    const video = card.querySelector('video.project-card-video');
-    if (video) {
-      video.muted = true;
-      video.defaultMuted = true;
-      video.playsInline = true;
-      card.addEventListener('mouseenter', () => {
-        video.muted = true;
-        video.play().catch(() => {});
-      });
-      card.addEventListener('mouseleave', () => {
-        video.pause();
-        video.load(); // back to the thumbnail (rewinding would show the first frame instead)
-      });
-    }
-  });
+  // Covers and hover previews load only when needed
+  dynamicContainer.querySelectorAll('.project-grid-card').forEach(TaqiMedia.setupCard);
 }
 
 // Category Page Dynamic Loader
