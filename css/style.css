@@ -1447,7 +1447,6 @@ video::-webkit-media-controls-enclosure {
   justify-content: space-between;
   align-items: center;
   padding: 2rem 0;
-  border-top: 1.5px solid rgba(0, 0, 0, 0.12);
   margin-bottom: 3rem;
 }
 
@@ -2251,7 +2250,6 @@ video::-webkit-media-controls-enclosure {
   justify-content: space-between;
   align-items: center;
   padding: 2.2rem 0;
-  border-top: 1.5px solid rgba(0, 0, 0, 0.14);
   margin-top: 3.5rem;
   margin-bottom: 2rem;
 }
