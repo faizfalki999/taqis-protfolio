@@ -2448,28 +2448,6 @@ video::-webkit-media-controls-enclosure {
   object-fit: contain;
 }
 
-/* Play Badge in Card Overlay */
-.play-btn-circle {
-  width: 52px;
-  height: 52px;
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.2rem;
-  color: #191b1b;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  transform: scale(0.9);
-  transition: transform 0.25s var(--ease-spring), background 0.2s ease, color 0.2s ease;
-}
-
-.project-grid-card:hover .play-btn-circle {
-  transform: scale(1.1);
-  background: var(--accent-red);
-  color: #ffffff;
-}
-
 .card-play-btn {
   display: inline-flex;
   align-items: center;

@@ -155,7 +155,6 @@ function buildVideoCardHtml(project) {
         <div class="project-card-thumb-wrap">
           <video class="project-card-video" src="${videoUrl}" poster="${posterUrl}" muted loop playsinline preload="metadata" controlslist="nodownload" disablepictureinpicture oncontextmenu="return false;"></video>
           <div class="project-card-overlay">
-            <span class="play-btn-circle">▶</span>
             <span class="overlay-action-btn">WATCH VIDEO ▶</span>
           </div>
         </div>
