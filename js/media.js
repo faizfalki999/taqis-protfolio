@@ -68,7 +68,10 @@ window.TaqiMedia = (function () {
       if (!video.getAttribute('src')) video.src = video.dataset.src;
       video.play().catch(() => {});
     });
+    // Covers fill the card, but a playing video shows whole, in its own shape
+    video.addEventListener('playing', () => video.classList.add('is-previewing'));
     card.addEventListener('mouseleave', () => {
+      video.classList.remove('is-previewing');
       video.pause();
       video.load(); // back to the thumbnail (rewinding would show the first frame instead)
     });

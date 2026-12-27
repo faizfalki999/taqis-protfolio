@@ -2091,6 +2091,14 @@ video::-webkit-media-controls-enclosure {
   transform: scale(1.05);
 }
 
+/* Hover preview: the whole video on black, never cropped */
+.project-grid-card .project-card-video.is-previewing {
+  object-fit: contain;
+  object-position: center;
+  background: #000000;
+  transform: none;
+}
+
 .project-card-badge {
   position: absolute;
   top: 0.85rem;

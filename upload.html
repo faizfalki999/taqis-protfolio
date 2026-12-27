@@ -689,6 +689,12 @@
       box-shadow: 5px 5px 0px #191b1b;
     }
 
+    /* Hover preview: the whole video on black, never cropped */
+    .manage-project-video.is-previewing {
+      object-fit: contain !important; /* beats the inline cover fit */
+      background: #000;
+    }
+
     .manage-project-thumb {
       width: 100%;
       height: 150px;
